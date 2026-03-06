@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Login – GrantFlow AI</title>
+    <meta name="description" content="Sign in to GrantFlow AI to access your grant dashboard." />
+    <link rel="stylesheet" href="styles.css" />
+</head>
+
+<body>
+    <div class="auth-wrap">
+        <div class="auth-card">
+            <div class="auth-logo">GrantFlow AI</div>
+            <p class="auth-subtitle" id="auth-subtitle">Sign in to your account</p>
+
+            <div id="alert-container"></div>
+
+            <form id="auth-form">
+                <div class="form-group">
+                    <label for="email">Email Address</label>
+                    <input type="email" id="email" class="form-control" placeholder="you@example.com" required
+                        autocomplete="email" />
+                </div>
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" class="form-control" placeholder="••••••••" required
+                        autocomplete="current-password" />
+                </div>
+                <button type="submit" class="btn btn-primary btn-full" id="submit-btn">Sign In</button>
+            </form>
+
+            <div class="auth-divider">— or —</div>
+
+            <p style="text-align:center;font-size:0.875rem;color:var(--text-secondary);">
+                <span id="toggle-text">Don't have an account?</span>&nbsp;
+                <a href="#" id="toggle-mode" style="font-weight:600;">Create Account</a>
+            </p>
+
+            <p style="text-align:center;margin-top:20px;">
+                <a href="index.html" style="font-size:0.8rem;color:var(--text-muted);">← Back to Home</a>
+            </p>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+    <script>
+        // Redirect logged-in users
+        if (getUser()) window.location.href = "dashboard.html";
+
+        const params = new URLSearchParams(window.location.search);
+        let mode = params.get("mode") === "register" ? "register" : "login";
+
+        const subtitle = document.getElementById("auth-subtitle");
+        const submitBtn = document.getElementById("submit-btn");
+        const toggleText = document.getElementById("toggle-text");
+        const toggleMode = document.getElementById("toggle-mode");
+        const form = document.getElementById("auth-form");
+
+        function setMode(m) {
+            mode = m;
+            if (mode === "register") {
+                subtitle.textContent = "Create your free account";
+                submitBtn.textContent = "Create Account";
+                toggleText.textContent = "Already have an account?";
+                toggleMode.textContent = "Sign In";
+            } else {
+                subtitle.textContent = "Sign in to your account";
+                submitBtn.textContent = "Sign In";
+                toggleText.textContent = "Don't have an account?";
+                toggleMode.textContent = "Create Account";
+            }
+        }
+
+        setMode(mode);
+
+        toggleMode.addEventListener("click", (e) => {
+            e.preventDefault();
+            setMode(mode === "login" ? "register" : "login");
+        });
+
+        form.addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const email = document.getElementById("email").value.trim();
+            const password = document.getElementById("password").value;
+
+            submitBtn.disabled = true;
+            submitBtn.textContent = mode === "register" ? "Creating..." : "Signing in...";
+
+            try {
+                const endpoint = mode === "register" ? "/register" : "/login";
+                const data = await api.post(endpoint, { email, password });
+                setUser({ id: data.user_id, email });
+                showAlert("Success! Redirecting…", "success", 1500);
+                setTimeout(() => window.location.href = "dashboard.html", 1200);
+            } catch (err) {
+                showAlert(err.message, "error");
+                submitBtn.disabled = false;
+                submitBtn.textContent = mode === "register" ? "Create Account" : "Sign In";
+            }
+        });
+    </script>
+</body>
+
+</html>

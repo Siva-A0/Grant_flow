@@ -1,0 +1,90 @@
+[
+  {
+    "id": 1,
+    "name": "Clean Energy Innovation Grant",
+    "sector": "clean energy",
+    "eligible_orgs": ["startup", "nonprofit"],
+    "location": "India",
+    "max_funding": 500000,
+    "deadline": "2026-05-01",
+    "description": "Supports startups and nonprofits developing breakthrough clean-energy technologies for emerging markets.",
+    "grant_url": "https://example.com/clean-energy-grant"
+  },
+  {
+    "id": 2,
+    "name": "Rural Tech Development Fund",
+    "sector": "technology",
+    "eligible_orgs": ["startup", "ngo", "nonprofit"],
+    "location": "India",
+    "max_funding": 250000,
+    "deadline": "2026-06-15",
+    "description": "Funds technology solutions that improve livelihoods in rural communities across India.",
+    "grant_url": "https://example.com/rural-tech-fund"
+  },
+  {
+    "id": 3,
+    "name": "Global Climate Action Grant",
+    "sector": "climate",
+    "eligible_orgs": ["nonprofit", "ngo", "research"],
+    "location": "Global",
+    "max_funding": 1000000,
+    "deadline": "2026-07-30",
+    "description": "Support for organizations driving measurable climate-change mitigation and adaptation outcomes.",
+    "grant_url": "https://example.com/climate-action-grant"
+  },
+  {
+    "id": 4,
+    "name": "Women in STEM Fellowship",
+    "sector": "education",
+    "eligible_orgs": ["nonprofit", "educational"],
+    "location": "Global",
+    "max_funding": 75000,
+    "deadline": "2026-04-20",
+    "description": "Fellowship program supporting nonprofits that empower women in science, technology, engineering, and mathematics.",
+    "grant_url": "https://example.com/women-stem-fellowship"
+  },
+  {
+    "id": 5,
+    "name": "Sustainable Agriculture Innovation Award",
+    "sector": "agriculture",
+    "eligible_orgs": ["startup", "cooperative", "nonprofit"],
+    "location": "India",
+    "max_funding": 300000,
+    "deadline": "2026-08-01",
+    "description": "Recognizes innovative approaches to sustainable and climate-resilient farming practices.",
+    "grant_url": "https://example.com/sustainable-agri-award"
+  },
+  {
+    "id": 6,
+    "name": "Healthcare Access Initiative",
+    "sector": "healthcare",
+    "eligible_orgs": ["nonprofit", "ngo", "social enterprise"],
+    "location": "India",
+    "max_funding": 400000,
+    "deadline": "2026-09-01",
+    "description": "Funding for programs expanding affordable healthcare access to underserved populations.",
+    "grant_url": "https://example.com/healthcare-access"
+  },
+  {
+    "id": 7,
+    "name": "Digital Inclusion Fund",
+    "sector": "technology",
+    "eligible_orgs": ["startup", "nonprofit", "ngo"],
+    "location": "Global",
+    "max_funding": 150000,
+    "deadline": "2026-05-31",
+    "description": "Supports digital literacy and connectivity projects for communities without internet access.",
+    "grant_url": "https://example.com/digital-inclusion-fund"
+  },
+  {
+    "id": 8,
+    "name": "Social Enterprise Accelerator Grant",
+    "sector": "social impact",
+    "eligible_orgs": ["startup", "social enterprise"],
+    "location": "Global",
+    "max_funding": 200000,
+    "deadline": "2026-06-30",
+    "description": "Accelerates early-stage social enterprises with high potential for community impact.",
+    "grant_url": "https://example.com/social-enterprise-accelerator"
+  }
+]

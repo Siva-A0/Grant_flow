@@ -1,0 +1,16 @@
+{
+  "org_name": "GreenTech Innovations",
+  "contact_first_name": "Asha",
+  "contact_last_name": "Rao",
+  "contact_title": "Program Lead",
+  "contact_email": "asha@greentechinnovations.example.com",
+  "org_type": "startup",
+  "sector": "clean energy",
+  "location": "India",
+  "team_size": 10,
+  "mission": "Develop affordable solar microgrids for rural communities",
+  "project_description": "Deploying modular solar microgrid systems in remote rural areas of India to provide reliable, affordable, and clean electricity to households and small businesses.",
+  "annual_budget": 120000,
+  "website": "https://greentechinnovations.example.com",
+  "founded_year": 2021
+}

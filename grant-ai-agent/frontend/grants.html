@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Grant Opportunities – GrantFlow AI</title>
+    <link rel="stylesheet" href="styles.css" />
+    <style>
+        .filters {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 24px;
+            align-items: center;
+        }
+
+        .filter-chip {
+            padding: 6px 16px;
+            border-radius: 20px;
+            border: 1px solid var(--border);
+            background: var(--bg-card);
+            color: var(--text-secondary);
+            font-size: 0.8rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all var(--transition);
+        }
+
+        .filter-chip.active,
+        .filter-chip:hover {
+            border-color: var(--accent);
+            color: var(--accent-light);
+            background: var(--accent-glow);
+        }
+    </style>
+</head>
+
+<body>
+    <nav class="navbar">
+        <div class="navbar-inner">
+            <div class="nav-brand">Grant<span>Flow</span> AI</div>
+            <div class="nav-links">
+                <a href="dashboard.html">Dashboard</a>
+                <a href="profile.html">Profile</a>
+                <a href="grants.html" class="active">Grants</a>
+                <a href="#" data-logout class="btn-nav-cta">Logout</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container page-wrap">
+        <div class="page-hero" style="text-align:left;padding:40px 0 24px;">
+            <h1
+                style="font-size:1.8rem;color:var(--text-primary);-webkit-text-fill-color:unset;background:none;font-family:'Outfit',sans-serif;">
+                🏆 Grant Opportunities</h1>
+            <p style="color:var(--text-secondary);">AI-ranked grants sorted by best fit for your organization.</p>
+        </div>
+
+        <div id="alert-container"></div>
+
+        <!-- Filters -->
+        <div class="filters" id="filter-bar">
+            <span style="font-size:0.8rem;color:var(--text-muted);font-weight:600;">FILTER:</span>
+            <button class="filter-chip active" data-filter="all">All</button>
+            <button class="filter-chip" data-filter="high">High Match (60%+)</button>
+            <button class="filter-chip" data-filter="global">Global</button>
+        </div>
+
+        <div id="grants-container">
+            <div class="spinner"></div>
+        </div>
+    </div>
+
+    <!-- Eligibility Modal -->
+    <div class="modal-overlay" id="modal">
+        <div class="modal-box">
+            <div class="modal-title" id="modal-title">Checking Eligibility…</div>
+            <div id="modal-body">
+                <div class="spinner"></div>
+            </div>
+            <div style="margin-top:20px;display:flex;gap:10px;" id="modal-actions"></div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+    <script>
+        requireAuth();
+
+        let allGrants = [];
+        let activeFilter = "all";
+
+        // ── Load grants ────────────────────────────────────────────────────────────
+        async function loadGrants() {
+            const container = document.getElementById("grants-container");
+            try {
+                allGrants = await api.get("/grants");
+                renderGrants();
+            } catch (err) {
+                container.innerHTML = `
+          <div class="alert alert-error">
+            ${err.message.includes("profile")
+                        ? '⚠️ Please <a href="profile.html">complete your organization profile</a> to see grant matches.'
+                        : "Failed to load grants: " + err.message}
+          </div>`;
+            }
+        }
+
+        // ── Render filtered grants ─────────────────────────────────────────────────
+        function renderGrants() {
+            const container = document.getElementById("grants-container");
+            let grants = allGrants;
+
+            if (activeFilter === "high") grants = grants.filter(g => g.match_percent >= 60);
+            if (activeFilter === "global") grants = grants.filter(g => (g.location || "").toLowerCase() === "global");
+
+            if (grants.length === 0) {
+                container.innerHTML = `<div class="alert alert-info">No grants match this filter.</div>`;
+                return;
+            }
+
+            container.innerHTML = `<div class="grant-grid">${grants.map(grantCard).join("")}</div>`;
+
+            // Animate match bars
+            grants.forEach(g => {
+                const bar = document.getElementById("bar-" + g.id);
+                if (bar) setTimeout(() => bar.style.width = g.match_percent + "%", 60);
+            });
+
+            // Wire up buttons
+            document.querySelectorAll(".btn-eligibility").forEach(btn => {
+                btn.addEventListener("click", () => checkEligibility(parseInt(btn.dataset.id), btn.dataset.url));
+            });
+        }
+
+        // ── Grant card template ────────────────────────────────────────────────────
+        function grantCard(g) {
+            const days = daysUntil(g.deadline);
+            const matchBadge = g.match_percent >= 60 ? "badge-success" : g.match_percent >= 30 ? "badge-warning" : "badge-accent";
+            const urgency = days !== null && days <= 30 ? `<span class="badge badge-danger">⚡ ${days}d left</span>` : "";
+
+            return `
+        <div class="grant-card" id="grant-${g.id}">
+          <div class="grant-card-header">
+            <div class="grant-name">${g.name}</div>
+            <span class="badge ${matchBadge}">${g.match_percent}% match</span>
+          </div>
+          <p style="font-size:0.82rem;color:var(--text-muted);margin-bottom:12px;line-height:1.5;">${g.description || ""}</p>
+          <div class="grant-meta">
+            <div class="grant-stat"><span class="grant-stat-icon">💰</span>${formatCurrency(g.max_funding)}</div>
+            <div class="grant-stat"><span class="grant-stat-icon">📅</span>${formatDate(g.deadline)}</div>
+            <div class="grant-stat"><span class="grant-stat-icon">📍</span>${g.location || "—"}</div>
+            <div class="grant-stat"><span class="grant-stat-icon">🏷️</span>${g.sector || "—"}</div>
+            ${urgency}
+          </div>
+          <div class="match-bar"><div class="match-fill" id="bar-${g.id}" style="width:0%"></div></div>
+          <p style="font-size:0.72rem;color:var(--text-muted);margin:4px 0 16px;">
+            Eligible for: ${(g.eligible_orgs || []).join(", ")}
+          </p>
+          <div class="grant-card-footer">
+            <button class="btn btn-secondary btn-sm btn-eligibility" data-id="${g.id}" data-url="${g.grant_url || '#'}">
+              ✅ Check Eligibility
+            </button>
+          </div>
+        </div>`;
+        }
+
+        // ── Eligibility check ──────────────────────────────────────────────────────
+        async function checkEligibility(grantId, grantUrl) {
+            const modal = document.getElementById("modal");
+            const modalTitle = document.getElementById("modal-title");
+            const modalBody = document.getElementById("modal-body");
+            const modalActions = document.getElementById("modal-actions");
+
+            modal.classList.add("open");
+            modalTitle.textContent = "Checking Eligibility…";
+            modalBody.innerHTML = `<div class="spinner"></div>`;
+            modalActions.innerHTML = `<button class="btn btn-secondary btn-sm" onclick="closeModal()">Cancel</button>`;
+
+            try {
+                const result = await api.post("/eligibility", { grant_id: grantId });
+                const eligible = result.eligible;
+                const pct = Math.round(result.confidence * 100);
+                const icon = eligible ? "✅" : "❌";
+                const badgeClass = eligible ? "badge-success" : "badge-danger";
+
+                modalTitle.textContent = "Eligibility Result";
+                modalBody.innerHTML = `
+          <div style="text-align:center;margin-bottom:20px;">
+            <div style="font-size:3rem;margin-bottom:8px;">${icon}</div>
+            <div class="badge ${badgeClass}" style="font-size:0.9rem;padding:6px 18px;">
+              ${eligible ? "ELIGIBLE" : "NOT ELIGIBLE"}
+            </div>
+          </div>
+          <div class="card card-sm" style="margin-bottom:12px;">
+            <div style="font-size:0.82rem;color:var(--text-secondary);">For: <strong style="color:var(--text-primary);">${result.grant_name}</strong></div>
+            <div style="margin-top:10px;font-size:0.85rem;color:var(--text-secondary);">${result.reason}</div>
+          </div>
+          <div style="display:flex;justify-content:space-between;font-size:0.8rem;color:var(--text-muted);">
+            <span>Criteria met: ${result.criteria_matched}/${result.total_criteria}</span>
+            <span>Confidence: ${pct}%</span>
+          </div>
+          <div class="match-bar" style="margin-top:8px;"><div class="match-fill" id="elig-bar" style="width:0%"></div></div>
+        `;
+                setTimeout(() => {
+                    const b = document.getElementById("elig-bar");
+                    if (b) b.style.width = pct + "%";
+                }, 60);
+
+                modalActions.innerHTML = `
+          <button class="btn btn-secondary" onclick="closeModal()">Close</button>
+          ${eligible ? `<a href="${grantUrl}" target="_blank" class="btn btn-primary">🚀 Apply Now →</a>` : ""}
+        `;
+            } catch (err) {
+                modalBody.innerHTML = `<div class="alert alert-error">${err.message}</div>`;
+                modalActions.innerHTML = `<button class="btn btn-secondary" onclick="closeModal()">Close</button>`;
+            }
+        }
+
+        function closeModal() {
+            document.getElementById("modal").classList.remove("open");
+        }
+
+        // Close modal on overlay click
+        document.getElementById("modal").addEventListener("click", (e) => {
+            if (e.target === document.getElementById("modal")) closeModal();
+        });
+
+        // ── Filter chips ───────────────────────────────────────────────────────────
+        document.querySelectorAll(".filter-chip").forEach(chip => {
+            chip.addEventListener("click", () => {
+                document.querySelectorAll(".filter-chip").forEach(c => c.classList.remove("active"));
+                chip.classList.add("active");
+                activeFilter = chip.dataset.filter;
+                renderGrants();
+            });
+        });
+
+        loadGrants();
+    </script>
+</body>
+
+</html>

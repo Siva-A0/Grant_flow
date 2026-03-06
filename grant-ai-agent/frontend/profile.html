@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Organization Profile – GrantFlow AI</title>
+    <link rel="stylesheet" href="styles.css" />
+</head>
+
+<body>
+    <nav class="navbar">
+        <div class="navbar-inner">
+            <div class="nav-brand">Grant<span>Flow</span> AI</div>
+            <div class="nav-links">
+                <a href="dashboard.html">Dashboard</a>
+                <a href="profile.html" class="active">Profile</a>
+                <a href="grants.html">Grants</a>
+                <a href="#" data-logout class="btn-nav-cta">Logout</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container page-wrap">
+        <div class="page-hero" style="text-align:left;padding:40px 0 32px;">
+            <h1
+                style="font-size:1.8rem;color:var(--text-primary);-webkit-text-fill-color:unset;background:none;font-family:'Outfit',sans-serif;">
+                🏢 Organization Profile</h1>
+            <p style="color:var(--text-secondary);">Your profile is your AI knowledge base — the richer it is, the
+                better the autofill.</p>
+        </div>
+
+        <div id="alert-container"></div>
+
+        <form id="profile-form">
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px;" class="profile-grid">
+                <!-- Left column -->
+                <div>
+                    <div class="card">
+                        <h3 style="font-family:'Outfit',sans-serif;margin-bottom:20px;font-size:1rem;">Basic Information
+                        </h3>
+                        <div class="form-group">
+                            <label for="org_name">Organization Name *</label>
+                            <input type="text" id="org_name" name="org_name" class="form-control"
+                                placeholder="GreenTech Innovations" required />
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="contact_first_name">Contact First Name *</label>
+                                <input type="text" id="contact_first_name" name="contact_first_name" class="form-control"
+                                    placeholder="John" required />
+                            </div>
+                            <div class="form-group">
+                                <label for="contact_last_name">Contact Last Name *</label>
+                                <input type="text" id="contact_last_name" name="contact_last_name" class="form-control"
+                                    placeholder="Doe" required />
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="contact_title">Contact Title</label>
+                                <input type="text" id="contact_title" name="contact_title" class="form-control"
+                                    placeholder="Program Manager" />
+                            </div>
+                            <div class="form-group">
+                                <label for="contact_email">Contact Email *</label>
+                                <input type="email" id="contact_email" name="contact_email" class="form-control"
+                                    placeholder="john@yourorg.com" required />
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="org_type">Organization Type *</label>
+                                <select id="org_type" name="org_type" class="form-control" required>
+                                    <option value="">Select type…</option>
+                                    <option value="startup">Startup</option>
+                                    <option value="nonprofit">Nonprofit</option>
+                                    <option value="ngo">NGO</option>
+                                    <option value="social enterprise">Social Enterprise</option>
+                                    <option value="cooperative">Cooperative</option>
+                                    <option value="research">Research Institution</option>
+                                    <option value="educational">Educational Institution</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="sector">Primary Sector *</label>
+                                <select id="sector" name="sector" class="form-control" required>
+                                    <option value="">Select sector…</option>
+                                    <option value="clean energy">Clean Energy</option>
+                                    <option value="technology">Technology</option>
+                                    <option value="climate">Climate</option>
+                                    <option value="agriculture">Agriculture</option>
+                                    <option value="healthcare">Healthcare</option>
+                                    <option value="education">Education</option>
+                                    <option value="social impact">Social Impact</option>
+                                    <option value="environment">Environment</option>
+                                    <option value="fintech">Fintech</option>
+                                    <option value="other">Other</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="location">Country / Location *</label>
+                                <input type="text" id="location" name="location" class="form-control"
+                                    placeholder="India" required />
+                            </div>
+                            <div class="form-group">
+                                <label for="team_size">Team Size</label>
+                                <input type="number" id="team_size" name="team_size" class="form-control"
+                                    placeholder="10" min="1" />
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="annual_budget">Annual Budget (USD)</label>
+                                <input type="number" id="annual_budget" name="annual_budget" class="form-control"
+                                    placeholder="120000" min="0" />
+                            </div>
+                            <div class="form-group">
+                                <label for="founded_year">Founded Year</label>
+                                <input type="number" id="founded_year" name="founded_year" class="form-control"
+                                    placeholder="2021" min="1900" max="2026" />
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="website">Website URL</label>
+                            <input type="url" id="website" name="website" class="form-control"
+                                placeholder="https://yourorg.com" />
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right column -->
+                <div>
+                    <div class="card">
+                        <h3 style="font-family:'Outfit',sans-serif;margin-bottom:20px;font-size:1rem;">Mission & Impact
+                        </h3>
+                        <div class="form-group">
+                            <label for="mission">Mission Statement *</label>
+                            <textarea id="mission" name="mission" class="form-control" rows="4"
+                                placeholder="Describe your organization's core mission and goals…" required></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label for="project_description">Project Description *</label>
+                            <textarea id="project_description" name="project_description" class="form-control" rows="6"
+                                placeholder="Describe your main project, what problem it solves, and your approach…"
+                                required></textarea>
+                        </div>
+                    </div>
+
+                    <!-- Save button -->
+                    <div style="margin-top:16px;">
+                        <button type="submit" id="save-btn" class="btn btn-primary btn-full">
+                            💾 Save Profile
+                        </button>
+                        <a href="grants.html" class="btn btn-secondary btn-full" style="margin-top:10px;">
+                            🏆 View Matching Grants →
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <script src="app.js"></script>
+    <script>
+        requireAuth();
+
+        const FIELDS = ["org_name", "contact_first_name", "contact_last_name", "contact_title", "contact_email",
+            "org_type", "sector", "location", "team_size", "mission",
+            "project_description", "annual_budget", "website", "founded_year"];
+
+        // Load existing profile
+        async function loadProfile() {
+            try {
+                const p = await api.get("/profile");
+                FIELDS.forEach(k => {
+                    const el = document.getElementById(k);
+                    if (el && p[k] != null) el.value = p[k];
+                });
+            } catch (_) { }
+        }
+
+        // Save profile
+        document.getElementById("profile-form").addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const btn = document.getElementById("save-btn");
+            btn.disabled = true;
+            btn.textContent = "Saving…";
+
+            const payload = {};
+            FIELDS.forEach(k => {
+                const el = document.getElementById(k);
+                if (el) payload[k] = el.value || null;
+            });
+
+            try {
+                await api.post("/profile", payload);
+                showAlert("✅ Profile saved! Your knowledge base is up to date.", "success");
+            } catch (err) {
+                showAlert("Error: " + err.message, "error");
+            } finally {
+                btn.disabled = false;
+                btn.textContent = "💾 Save Profile";
+            }
+        });
+
+        loadProfile();
+
+        // Responsive
+        if (window.innerWidth < 640) {
+            document.querySelector(".profile-grid").style.gridTemplateColumns = "1fr";
+        }
+    </script>
+</body>
+
+</html>
